@@ -41,16 +41,20 @@ Screens:
             AccessibleLabel: ="Live device camera"
             BorderColor: =RGBA(64, 64, 64, 1)
             BorderThickness: =1
-            Camera: =0
+            Camera: =If(CountRows(camS2Camera.AvailableDevices) > 0, First(camS2Camera.AvailableDevices).Id, 0)
             Height: =Parent.Height - If(Parent.Width < 640, 96, 112)
             OnSelect: |-
               =If(
-                  IsBlank(camS2Camera.Photo),
-                  Set(varSaveError, "The photograph could not be captured. Check camera permission and try again."),
-                  Set(varDraftImage, camS2Camera.Photo);
-                  Set(varDraftCapturedAt, Now());
-                  Set(varSaveError, "");
-                  Navigate(PhotoPreview, ScreenTransition.Fade)
+                  CountRows(camS2Camera.AvailableDevices) = 0,
+                  Set(varSaveError, "No camera device is available to this browser. Check browser camera permissions and reload the app."),
+                  If(
+                      IsBlank(camS2Camera.Photo),
+                      Set(varSaveError, "A camera is detected, but no photo was returned. Allow camera access, wait for the live preview, and try again."),
+                      Set(varDraftImage, camS2Camera.Photo);
+                      Set(varDraftCapturedAt, Now());
+                      Set(varSaveError, "");
+                      Navigate(PhotoPreview, ScreenTransition.Fade)
+                  )
               )
             StreamRate: =30
             Width: =Parent.Width
@@ -72,23 +76,40 @@ Screens:
             Width: =180
             X: =(Parent.Width - 180) / 2
             Y: =Parent.Height - 52
-      - txtS2CaptureError:
+      - txtS2DeviceStatus:
           Control: ModernText
           Properties:
             X: =16
-            Y: =Parent.Height - 96
+            Y: =56
             Width: =Parent.Width - 32
-            Height: =36
-            Text: =varSaveError
-            AccessibleLabel: =varSaveError
-            Color: =RGBA(255, 190, 160, 1)
+            Height: =24
+            Text: =If(CountRows(camS2Camera.AvailableDevices) = 0, "No camera device detected", CountRows(camS2Camera.AvailableDevices) & " camera device(s) detected")
+            AccessibleLabel: =If(CountRows(camS2Camera.AvailableDevices) = 0, "No camera device detected", CountRows(camS2Camera.AvailableDevices) & " camera devices detected")
+            Color: =RGBA(220, 220, 220, 1)
             Font: =Font.'Segoe UI'
-            FontWeight: =FontWeight.Semibold
             Size: =14
             Align: =Align.Center
-            Wrap: =true
-            Visible: =Not(IsBlank(varSaveError))
+            Wrap: =false
             PaddingTop: =0
             PaddingBottom: =0
             PaddingLeft: =0
             PaddingRight: =0
+      - txtS2CaptureError:
+          Control: ModernText
+          Properties:
+            AccessibleLabel: =varSaveError
+            Align: =Align.Center
+            Color: =RGBA(255, 190, 160, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Height: =36
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =14
+            Text: =varSaveError
+            Visible: =Not(IsBlank(varSaveError))
+            Width: =Parent.Width - 32
+            X: =16
+            Y: =Parent.Height - 96
