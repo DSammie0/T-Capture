@@ -1,0 +1,589 @@
+Screens:
+  PhotoPreview:
+    Properties:
+      Fill: =RGBA(24, 24, 24, 1)
+      OnVisible: |-
+        =UpdateContext({locConfirmDiscard: false});
+        Set(varSaveError, "");
+        Set(varSaveComplete, false)
+    Children:
+      - conS3Root:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            Width: =Parent.Width
+            Height: =Parent.Height
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =0
+            LayoutOverflowY: =LayoutOverflow.Hide
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =If(Parent.Width < 640, 16, If(Parent.Width < 1024, 20, 24))
+            PaddingRight: =If(Parent.Width < 640, 16, If(Parent.Width < 1024, 20, 24))
+            Fill: =RGBA(24, 24, 24, 1)
+          Children:
+            - conS3Header:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  Height: =If(Parent.Width < 640, 48, 56)
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+                  LayoutGap: =8
+                  FillPortions: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                Children:
+                  - txtS3Brand:
+                      Control: ModernText
+                      Properties:
+                        Text: ="T-Capture"
+                        AccessibleLabel: ="T-Capture"
+                        Color: =RGBA(255, 255, 255, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =20
+                        Width: =104
+                        Height: =32
+                        Align: =Align.Left
+                        VerticalAlign: =VerticalAlign.Middle
+                        Wrap: =false
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Center
+                  - btnS3BackHome:
+                      Control: ModernButton
+                      Properties:
+                        Text: ="Back to Home"
+                        AccessibleLabel: ="Cancel preview and return to Home"
+                        Appearance: =ButtonAppearance.Secondary
+                        Color: =RGBA(24, 24, 24, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =14
+                        Width: =132
+                        Height: =44
+                        DisplayMode: =If(varSaveInProgress || locConfirmDiscard, DisplayMode.Disabled, DisplayMode.Edit)
+                        OnSelect: |-
+                          =If(
+                              varSaveInProgress || locConfirmDiscard,
+                              false,
+                              Set(varDraftImage, Blank());
+                              Reset(txtS3Description);
+                              Set(varSaveError, "");
+                              Set(varSaveComplete, false);
+                              Navigate(Screen1, ScreenTransition.Fade)
+                          )
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Center
+            - conS3ReviewScroll:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutGap: =0
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  FillPortions: =1
+                  AlignInContainer: =AlignInContainer.Stretch
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                Children:
+                  - conS3ReviewContent:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        Width: =Min(Parent.Width, 960)
+                        Height: =If(IsBlank(varDraftImage), 108, 324 + Min(Parent.Height * 0.56, Min(Parent.Width, 960) * 0.82))
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutGap: =8
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Center
+                        PaddingTop: =8
+                        PaddingBottom: =8
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                      Children:
+                        - txtS3Heading:
+                            Control: ModernText
+                            Properties:
+                              Text: =If(IsBlank(varDraftImage), "Nothing to review", "Review Photo")
+                              AccessibleLabel: =If(IsBlank(varDraftImage), "Nothing to review", "Review Photo")
+                              Color: =RGBA(255, 255, 255, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Size: =If(Parent.Width < 640, 24, 28)
+                              Width: =Parent.Width
+                              Height: =36
+                              Align: =Align.Left
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =false
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                        - txtS3UnsavedStatus:
+                            Control: ModernText
+                            Properties:
+                              Text: ="Unsaved draft"
+                              AccessibleLabel: ="Unsaved draft"
+                              Color: =RGBA(201, 201, 201, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
+                              Size: =14
+                              Width: =Parent.Width
+                              Height: =20
+                              Visible: =Not(IsBlank(varDraftImage))
+                              Align: =Align.Left
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =false
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                        - txtS3SessionNote:
+                            Control: ModernText
+                            Properties:
+                              Text: ="Mock save is session-only."
+                              AccessibleLabel: ="Mock save is session-only"
+                              Color: =RGBA(190, 190, 190, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
+                              Size: =14
+                              Width: =Parent.Width
+                              Height: =20
+                              Visible: =Not(IsBlank(varDraftImage))
+                              Align: =Align.Left
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =false
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                        - imgS3Draft:
+                            Control: Image
+                            Properties:
+                              Image: =varDraftImage
+                              AccessibleLabel: ="Preview of the current draft photograph"
+                              ImagePosition: =ImagePosition.Fit
+                              Width: =Min(Parent.Width, 760)
+                              Height: =Min(Parent.Height * 0.56, Parent.Width * 0.82)
+                              Visible: =Not(IsBlank(varDraftImage))
+                              Fill: =RGBA(38, 38, 38, 1)
+                              BorderThickness: =0
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Center
+                        - txtS3CaptureTitle:
+                            Control: ModernText
+                            Properties:
+                              Text: |-
+                                ="Photograph " & Text(varDraftCapturedAt, "[$-en-US]mmm d, yyyy h:mm AM/PM")
+                              AccessibleLabel: |-
+                                ="Capture title: Photograph " & Text(varDraftCapturedAt, "[$-en-US]mmm d, yyyy h:mm AM/PM")
+                              Color: =RGBA(232, 232, 232, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
+                              Size: =14
+                              Width: =Parent.Width
+                              Height: =24
+                              Visible: =Not(IsBlank(varDraftImage))
+                              Align: =Align.Left
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =false
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                        - txtS3CapturedAt:
+                            Control: ModernText
+                            Properties:
+                              Text: |-
+                                ="Captured: " & Text(varDraftCapturedAt, "[$-en-US]mmm d, yyyy h:mm AM/PM")
+                              AccessibleLabel: |-
+                                ="Capture date and time: " & Text(varDraftCapturedAt, "[$-en-US]mmm d, yyyy h:mm AM/PM")
+                              Color: =RGBA(232, 232, 232, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
+                              Size: =14
+                              Width: =Parent.Width
+                              Height: =24
+                              Visible: =Not(IsBlank(varDraftImage))
+                              Align: =Align.Left
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =false
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                        - txtS3Owner:
+                            Control: ModernText
+                            Properties:
+                              Text: '="Owner: Demo User"'
+                              AccessibleLabel: '="Capture owner: Demo User"'
+                              Color: =RGBA(232, 232, 232, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
+                              Size: =14
+                              Width: =Parent.Width
+                              Height: =24
+                              Visible: =Not(IsBlank(varDraftImage))
+                              Align: =Align.Left
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =false
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                        - conS3DescriptionField:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              Width: =Parent.Width
+                              Height: =104
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutGap: =8
+                              Visible: =Not(IsBlank(varDraftImage))
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                            Children:
+                              - txtS3DescriptionLabel:
+                                  Control: ModernText
+                                  Properties:
+                                    Text: ="Description"
+                                    AccessibleLabel: ="Description"
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Size: =16
+                                    Width: =Parent.Width
+                                    Height: =24
+                                    Align: =Align.Left
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    FillPortions: =0
+                                    AlignInContainer: =AlignInContainer.Stretch
+                              - txtS3Description:
+                                  Control: ModernTextInput
+                                  Properties:
+                                    Default: =""
+                                    AccessibleLabel: ="Description for this photograph"
+                                    Appearance: =Appearance.FilledDarker
+                                    BasePaletteColor: =RGBA(0, 120, 212, 1)
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    Fill: =RGBA(45, 45, 45, 1)
+                                    BorderColor: =RGBA(112, 112, 112, 1)
+                                    BorderThickness: =1
+                                    Font: =Font.'Segoe UI'
+                                    Size: =16
+                                    Type: =TextInputType.Multiline
+                                    MaxLength: =500
+                                    Width: =Parent.Width
+                                    Height: =72
+                                    DisplayMode: =If(varSaveInProgress || locConfirmDiscard, DisplayMode.View, DisplayMode.Edit)
+                                    Visible: =Not(IsBlank(varDraftImage))
+                                    FillPortions: =0
+                                    AlignInContainer: =AlignInContainer.Stretch
+                        - txtS3NoDraft:
+                            Control: ModernText
+                            Properties:
+                              Text: ="There is no photo to preview."
+                              AccessibleLabel: ="There is no photo to preview"
+                              Color: =RGBA(210, 210, 210, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
+                              Size: =16
+                              Width: =Parent.Width
+                              Height: =48
+                              Visible: =IsBlank(varDraftImage)
+                              Align: =Align.Left
+                              VerticalAlign: =VerticalAlign.Top
+                              Wrap: =true
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+            - conS3Actions:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  Height: =If(IsBlank(varDraftImage), 0, If(locConfirmDiscard, 100, If(IsBlank(varSaveError), 124, 156)))
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutGap: =8
+                  Fill: =RGBA(38, 38, 38, 1)
+                  Visible: =Not(IsBlank(varDraftImage))
+                  FillPortions: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  PaddingTop: =12
+                  PaddingBottom: =12
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                Children:
+                  - txtS3SaveError:
+                      Control: ModernText
+                      Properties:
+                        Text: =varSaveError
+                        AccessibleLabel: =varSaveError
+                        Color: =RGBA(255, 190, 160, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =14
+                        Width: =Parent.Width
+                        Height: =24
+                        Visible: =Not(IsBlank(varSaveError)) && Not(locConfirmDiscard)
+                        Align: =Align.Left
+                        VerticalAlign: =VerticalAlign.Middle
+                        Wrap: =false
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - btnS3Save:
+                      Control: ModernButton
+                      Properties:
+                        Text: =If(varSaveInProgress, "Saving...", "Save Photograph")
+                        AccessibleLabel: =If(varSaveInProgress, "Saving photograph", "Save photograph to this app session")
+                        Appearance: =ButtonAppearance.Primary
+                        BasePaletteColor: =RGBA(0, 120, 212, 1)
+                        Color: =RGBA(255, 255, 255, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =16
+                        Width: =Parent.Width
+                        Height: =48
+                        DisplayMode: =If(varSaveInProgress || IsBlank(varDraftImage) || locConfirmDiscard, DisplayMode.Disabled, DisplayMode.Edit)
+                        Visible: =Not(IsBlank(varDraftImage)) && Not(locConfirmDiscard)
+                        OnSelect: |-
+                          =If(
+                              varSaveInProgress || IsBlank(varDraftImage) || locConfirmDiscard,
+                              false,
+                              Set(varSaveInProgress, true);
+                              Set(varSaveError, "");
+                              Set(varSaveComplete, false);
+                              If(
+                                  IsBlank(varDraftImage),
+                                  Set(varSaveError, "No photo is available to save.");
+                                  Set(varSaveInProgress, false),
+                                  UpdateContext({
+                                      locNewCapture: {
+                                          CaptureId: Text(GUID()),
+                                          Title: "Photograph " & Text(varDraftCapturedAt, "[$-en-US]mmm d, yyyy h:mm AM/PM"),
+                                          CapturedAt: varDraftCapturedAt,
+                                          OwnerName: "Demo User",
+                                          Description: txtS3Description.Text,
+                                          Image: varDraftImage
+                                      }
+                                  });
+                                  IfError(
+                                      Collect(colCaptures, locNewCapture),
+                                      Set(varSaveError, "Save failed. Please try again.")
+                                  );
+                                  If(
+                                      IsBlank(varSaveError),
+                                      Set(varSelectedCapture, LookUp(colCaptures, CaptureId = locNewCapture.CaptureId));
+                                      Set(varSaveComplete, true);
+                                      Set(varDraftImage, Blank());
+                                      Reset(txtS3Description);
+                                      Set(varSaveInProgress, false);
+                                      Navigate(Gallery, ScreenTransition.Fade),
+                                      Set(varSaveInProgress, false)
+                                  )
+                              )
+                          )
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - conS3SecondaryActions:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        Width: =Parent.Width
+                        Height: =44
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutGap: =8
+                        Visible: =Not(IsBlank(varDraftImage)) && Not(locConfirmDiscard)
+                        FillPortions: =0
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                      Children:
+                        - btnS3Retake:
+                            Control: ModernButton
+                            Properties:
+                              Text: ="Retake"
+                              AccessibleLabel: ="Retake this photograph"
+                              Appearance: =ButtonAppearance.Secondary
+                              Color: =RGBA(24, 24, 24, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Size: =14
+                              Width: =If(Parent.Width < 640, (Parent.Width - 8) / 2, 160)
+                              Height: =44
+                              DisplayMode: =If(varSaveInProgress || locConfirmDiscard, DisplayMode.Disabled, DisplayMode.Edit)
+                              OnSelect: |-
+                                =If(
+                                    varSaveInProgress || locConfirmDiscard || IsBlank(varDraftImage),
+                                    false,
+                                    Set(varSaveError, "");
+                                    Set(varSaveComplete, false);
+                                    Navigate(Camera, ScreenTransition.Fade)
+                                )
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                        - btnS3Discard:
+                            Control: ModernButton
+                            Properties:
+                              Text: ="Discard"
+                              AccessibleLabel: ="Discard this unsaved photograph"
+                              Appearance: =ButtonAppearance.Outline
+                              Color: =RGBA(140, 32, 32, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Size: =14
+                              Width: =If(Parent.Width < 640, (Parent.Width - 8) / 2, 160)
+                              Height: =44
+                              DisplayMode: =If(varSaveInProgress || locConfirmDiscard, DisplayMode.Disabled, DisplayMode.Edit)
+                              OnSelect: |-
+                                =If(
+                                    varSaveInProgress || locConfirmDiscard || IsBlank(varDraftImage),
+                                    false,
+                                    UpdateContext({locConfirmDiscard: true})
+                                )
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                  - txtS3DiscardPrompt:
+                      Control: ModernText
+                      Properties:
+                        Text: ="Discard this unsaved photo?"
+                        AccessibleLabel: ="Discard confirmation"
+                        Color: =RGBA(255, 255, 255, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =16
+                        Width: =Parent.Width
+                        Height: =24
+                        Visible: =locConfirmDiscard
+                        Align: =Align.Left
+                        VerticalAlign: =VerticalAlign.Middle
+                        Wrap: =false
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - conS3DiscardConfirmationActions:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        Width: =Parent.Width
+                        Height: =44
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutGap: =8
+                        Visible: =locConfirmDiscard
+                        FillPortions: =0
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                      Children:
+                        - btnS3KeepReviewing:
+                            Control: ModernButton
+                            Properties:
+                              Text: ="Keep Reviewing"
+                              AccessibleLabel: ="Keep reviewing this photograph"
+                              Appearance: =ButtonAppearance.Secondary
+                              Color: =RGBA(24, 24, 24, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Size: =14
+                              Width: =If(Parent.Width < 640, (Parent.Width - 8) / 2, 160)
+                              Height: =44
+                              OnSelect: |-
+                                =If(
+                                    locConfirmDiscard,
+                                    UpdateContext({locConfirmDiscard: false})
+                                )
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch
+                        - btnS3ConfirmDiscard:
+                            Control: ModernButton
+                            Properties:
+                              Text: ="Discard Photo"
+                              AccessibleLabel: ="Confirm discard of this unsaved photograph"
+                              Appearance: =ButtonAppearance.Outline
+                              Color: =RGBA(140, 32, 32, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Size: =14
+                              Width: =If(Parent.Width < 640, (Parent.Width - 8) / 2, 160)
+                              Height: =44
+                              DisplayMode: =If(varSaveInProgress, DisplayMode.Disabled, DisplayMode.Edit)
+                              OnSelect: |-
+                                =If(
+                                    locConfirmDiscard && Not(varSaveInProgress) && Not(IsBlank(varDraftImage)),
+                                    Set(varDraftImage, Blank());
+                                    Reset(txtS3Description);
+                                    Set(varSaveError, "");
+                                    Set(varSaveComplete, false);
+                                    UpdateContext({locConfirmDiscard: false});
+                                    Navigate(Screen1, ScreenTransition.Fade)
+                                )
+                              FillPortions: =0
+                              AlignInContainer: =AlignInContainer.Stretch

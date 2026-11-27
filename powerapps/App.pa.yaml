@@ -1,0 +1,33 @@
+App:
+  Properties:
+    Theme: =PowerAppsTheme
+    StartScreen: =Screen1
+    OnStart: |-
+      =ClearCollect(
+          colCaptures,
+          {
+              CaptureId: "mock-cap-001",
+              Title: "Morning Campus",
+              CapturedAt: DateTime(2026,11,27,11,5,0),
+              OwnerName: "Demo User",
+              Description: "Representative mock photograph",
+              Image: "https://cdn.hubblecontent.osi.office.net/m365content/publish/48b117ea-fd58-4dae-abc0-810a1fa06803/thumbnails/large.jpg"
+          },
+          {
+              CaptureId: "mock-cap-002",
+              Title: "Hill View",
+              CapturedAt: DateTime(2026,11,27,10,42,0),
+              OwnerName: "Demo User",
+              Description: "Representative mock photograph",
+              Image: "https://cdn.hubblecontent.osi.office.net/m365content/publish/9a15e52c-d747-457b-b7d5-465a5e71209d/thumbnails/large.jpg"
+          }
+      );
+      Set(varSearchText, "");
+      Set(varSelectedCapture, First(colCaptures));
+      Set(varDraftImage, "");
+      Set(varDraftCapturedAt, Now());
+      Set(varSaveInProgress, false);
+      Set(varSaveError, "");
+      Set(varSaveComplete, false);
+      Set(varGalleryDetail, false);
+      Set(varDownloadStatus, "")

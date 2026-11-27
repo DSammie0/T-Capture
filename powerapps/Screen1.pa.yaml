@@ -1,0 +1,113 @@
+Screens:
+  Screen1:
+    Properties:
+      Fill: =RGBA(24, 24, 24, 1)
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+    Children:
+      - conS1Root:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            Width: =Parent.Width
+            Height: =Parent.Height
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =24
+            PaddingTop: =24
+            PaddingBottom: =24
+            PaddingLeft: =If(Parent.Width < 640, 16, If(Parent.Width < 1024, 20, 24))
+            PaddingRight: =If(Parent.Width < 640, 16, If(Parent.Width < 1024, 20, 24))
+            Fill: =RGBA(24, 24, 24, 1)
+          Children:
+            - txtS1Brand:
+                Control: ModernText
+                Properties:
+                  Text: ="T-Capture"
+                  AccessibleLabel: ="T-Capture"
+                  Color: =RGBA(255, 255, 255, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Size: =28
+                  Width: =Parent.Width
+                  Height: =36
+                  Align: =Align.Center
+                  Wrap: =false
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+            - txtS1Title:
+                Control: ModernText
+                Properties:
+                  Text: ="Capture the moment"
+                  AccessibleLabel: ="Capture the moment"
+                  Color: =RGBA(255, 255, 255, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Size: =24
+                  Width: =Parent.Width
+                  Height: =32
+                  Align: =Align.Center
+                  Wrap: =false
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+            - btnS1TakePhoto:
+                Control: ModernButton
+                Properties:
+                  Text: ="Take Photo"
+                  AccessibleLabel: ="Open the camera to take a photograph"
+                  Appearance: =ButtonAppearance.Primary
+                  BasePaletteColor: =RGBA(0, 120, 212, 1)
+                  Color: =RGBA(255, 255, 255, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Size: =16
+                  Width: =Min(Parent.Width, 360)
+                  Height: =56
+                  OnSelect: |-
+                    =Set(varDraftImage, "");
+                    Set(varSaveError, "");
+                    Navigate(Camera, ScreenTransition.Fade)
+                  FillPortions: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - btnS1Gallery:
+                Control: ModernButton
+                Properties:
+                  Text: ="View Previous Photos"
+                  AccessibleLabel: ="Browse previously captured photographs"
+                  Appearance: =ButtonAppearance.Secondary
+                  Color: =RGBA(24, 24, 24, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Size: =16
+                  Width: =Min(Parent.Width, 360)
+                  Height: =52
+                  OnSelect: =Navigate(Gallery, ScreenTransition.Fade)
+                  FillPortions: =0
+                  AlignInContainer: =AlignInContainer.Center
+            - txtS1Count:
+                Control: ModernText
+                Properties:
+                  Text: =CountRows(colCaptures) & " photographs captured"
+                  AccessibleLabel: =CountRows(colCaptures) & " photographs captured"
+                  Color: =RGBA(201, 201, 201, 1)
+                  Font: =Font.'Segoe UI'
+                  Size: =14
+                  Width: =Parent.Width
+                  Height: =24
+                  Align: =Align.Center
+                  Wrap: =false
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  FillPortions: =0
+                  AlignInContainer: =AlignInContainer.Stretch

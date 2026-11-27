@@ -1,0 +1,305 @@
+Screens:
+  Gallery:
+    Properties:
+      Fill: =RGBA(24, 24, 24, 1)
+      OnVisible: |-
+        =Set(varSaveComplete, false)
+    Children:
+      - conS4Root:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            Width: =Parent.Width
+            Height: =Parent.Height
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =0
+            Fill: =RGBA(24, 24, 24, 1)
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =If(Parent.Width < 640, 16, If(Parent.Width < 1024, 20, 24))
+            PaddingRight: =If(Parent.Width < 640, 16, If(Parent.Width < 1024, 20, 24))
+          Children:
+            - conS4Header:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  Height: =If(Parent.Width < 640, 48, 56)
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+                  LayoutGap: =8
+                  FillPortions: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                Children:
+                  - txtS4Title:
+                      Control: ModernText
+                      Properties:
+                        Text: =If(varGalleryDetail, "Photo Detail", "Gallery")
+                        AccessibleLabel: =If(varGalleryDetail, "Photo Detail", "Gallery")
+                        Color: =RGBA(255, 255, 255, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =24
+                        Width: =150
+                        Height: =32
+                        Wrap: =false
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Center
+                  - btnS4Back:
+                      Control: ModernButton
+                      Properties:
+                        Text: =If(varGalleryDetail, "Back to Gallery", "Back to Home")
+                        AccessibleLabel: =If(varGalleryDetail, "Return to gallery list", "Return to Home")
+                        Appearance: =ButtonAppearance.Secondary
+                        Color: =RGBA(24, 24, 24, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =14
+                        Width: =150
+                        Height: =44
+                        OnSelect: =If(varGalleryDetail, Set(varGalleryDetail, false), Navigate(Screen1, ScreenTransition.Fade))
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Center
+            - conS4Search:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  Height: =72
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutGap: =4
+                  Visible: =Not(varGalleryDetail)
+                  FillPortions: =0
+                  AlignInContainer: =AlignInContainer.Stretch
+                  PaddingTop: =4
+                  PaddingBottom: =8
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                Children:
+                  - txtS4SearchLabel:
+                      Control: ModernText
+                      Properties:
+                        Text: ="Search saved captures"
+                        AccessibleLabel: ="Search saved captures"
+                        Color: =RGBA(255, 255, 255, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =14
+                        Width: =Parent.Width
+                        Height: =20
+                        Wrap: =false
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - txtS4Search:
+                      Control: ModernTextInput
+                      Properties:
+                        Default: =varSearchText
+                        AccessibleLabel: ="Search saved captures"
+                        Appearance: =Appearance.FilledDarker
+                        BasePaletteColor: =RGBA(0, 120, 212, 1)
+                        Color: =RGBA(255, 255, 255, 1)
+                        Fill: =RGBA(45, 45, 45, 1)
+                        BorderColor: =RGBA(112, 112, 112, 1)
+                        BorderThickness: =1
+                        Font: =Font.'Segoe UI'
+                        Size: =16
+                        Placeholder: ="Search title or owner"
+                        Type: =TextInputType.Search
+                        TriggerOutput: =TriggerOutput.Keypress
+                        Width: =Parent.Width
+                        Height: =44
+                        OnChange: =Set(varSearchText, txtS4Search.Text)
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+            - galS4Captures:
+                Control: Gallery
+                Variant: Vertical
+                Properties:
+                  Items: |-
+                    =SortByColumns(
+                        Filter(
+                            colCaptures,
+                            IsBlank(varSearchText) ||
+                                Title in varSearchText ||
+                                OwnerName in varSearchText
+                        ),
+                        "CapturedAt",
+                        SortOrder.Descending
+                    )
+                  Width: =Parent.Width
+                  Height: =Parent.Height
+                  AccessibleLabel: ="Previously captured photographs"
+                  TabIndex: =0
+                  WrapCount: =If(Parent.Width < 640, 1, If(Parent.Width < 1024, 2, 3))
+                  TemplateSize: =If(Parent.Width < 640, 280, 240)
+                  TemplatePadding: =8
+                  ShowScrollbar: =true
+                  Visible: =Not(varGalleryDetail)
+                  Fill: =RGBA(24, 24, 24, 1)
+                  BorderThickness: =0
+                  FillPortions: =1
+                  AlignInContainer: =AlignInContainer.Stretch
+                Children:
+                  - imgS4Thumbnail:
+                      Control: Image
+                      Properties:
+                        X: =0
+                        Y: =0
+                        Width: =Parent.TemplateWidth
+                        Height: =If(Parent.TemplateWidth < 640, 180, 150)
+                        Image: =ThisItem.Image
+                        AccessibleLabel: =ThisItem.Title
+                        ImagePosition: =ImagePosition.Fill
+                        Fill: =RGBA(38, 38, 38, 1)
+                        BorderThickness: =0
+                        OnSelect: |-
+                          =Set(varSelectedCapture, ThisItem);
+                          Set(varGalleryDetail, true)
+                  - txtS4TitleRow:
+                      Control: ModernText
+                      Properties:
+                        X: =8
+                        Y: =Parent.TemplateHeight - 88
+                        Width: =Parent.TemplateWidth - 16
+                        Height: =28
+                        Text: =ThisItem.Title
+                        AccessibleLabel: '="Photograph title: " & ThisItem.Title'
+                        Color: =RGBA(255, 255, 255, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =16
+                        Wrap: =false
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                  - txtS4MetaRow:
+                      Control: ModernText
+                      Properties:
+                        X: =8
+                        Y: =Parent.TemplateHeight - 58
+                        Width: =Parent.TemplateWidth - 16
+                        Height: =44
+                        Text: =Text(ThisItem.CapturedAt, "[$-en-US]mmm d, yyyy h:mm AM/PM") & " | " & ThisItem.OwnerName
+                        AccessibleLabel: ="Captured " & Text(ThisItem.CapturedAt, "[$-en-US]mmm d, yyyy h:mm AM/PM") & " by " & ThisItem.OwnerName
+                        Color: =RGBA(201, 201, 201, 1)
+                        Font: =Font.'Segoe UI'
+                        Size: =13
+                        Wrap: =true
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+            - conS4Detail:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutGap: =16
+                  Visible: =varGalleryDetail
+                  FillPortions: =1
+                  AlignInContainer: =AlignInContainer.Stretch
+                  PaddingTop: =16
+                  PaddingBottom: =16
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                Children:
+                  - imgS4Detail:
+                      Control: Image
+                      Properties:
+                        Image: =varSelectedCapture.Image
+                        AccessibleLabel: =varSelectedCapture.Title
+                        ImagePosition: =ImagePosition.Fit
+                        Width: =Parent.Width
+                        Height: =If(Parent.Width < 640, 320, 520)
+                        Fill: =RGBA(38, 38, 38, 1)
+                        BorderThickness: =0
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - txtS4DetailTitle:
+                      Control: ModernText
+                      Properties:
+                        Text: =varSelectedCapture.Title
+                        AccessibleLabel: '="Photograph title: " & varSelectedCapture.Title'
+                        Color: =RGBA(255, 255, 255, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =20
+                        Width: =Parent.Width
+                        Height: =28
+                        Wrap: =true
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - txtS4DetailMeta:
+                      Control: ModernText
+                      Properties:
+                        Text: '="Captured: " & Text(varSelectedCapture.CapturedAt, "[$-en-US]mmm d, yyyy h:mm AM/PM") & Char(10) & "Captured by: " & varSelectedCapture.OwnerName & Char(10) & "Photograph ID: " & varSelectedCapture.CaptureId'
+                        AccessibleLabel: ="Capture metadata"
+                        Color: =RGBA(201, 201, 201, 1)
+                        Font: =Font.'Segoe UI'
+                        Size: =14
+                        Width: =Parent.Width
+                        Height: =72
+                        Wrap: =true
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - txtS4DownloadStatus:
+                      Control: ModernText
+                      Properties:
+                        Text: =varDownloadStatus
+                        AccessibleLabel: =varDownloadStatus
+                        Color: =RGBA(201, 201, 201, 1)
+                        Font: =Font.'Segoe UI'
+                        Size: =14
+                        Width: =Parent.Width
+                        Height: =24
+                        Visible: =Not(IsBlank(varDownloadStatus))
+                        Wrap: =true
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+                  - btnS4Download:
+                      Control: ModernButton
+                      Properties:
+                        Text: ="Download Photo"
+                        AccessibleLabel: ="Download the selected photograph"
+                        Appearance: =ButtonAppearance.Primary
+                        BasePaletteColor: =RGBA(0, 120, 212, 1)
+                        Color: =RGBA(255, 255, 255, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Size: =16
+                        Width: =Min(Parent.Width, 240)
+                        Height: =48
+                        OnSelect: =Set(varDownloadStatus, "Demo download is unavailable until the Azure Function and SharePoint integration is configured.")
+                        FillPortions: =0
+                        AlignInContainer: =AlignInContainer.Start

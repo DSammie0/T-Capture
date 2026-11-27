@@ -1,0 +1,74 @@
+Screens:
+  Camera:
+    Properties:
+      Fill: =RGBA(24, 24, 24, 1)
+    Children:
+      - txtS2Brand:
+          Control: ModernText
+          Properties:
+            X: =16
+            Y: =8
+            Width: =120
+            Height: =32
+            Text: ="T-Capture"
+            AccessibleLabel: ="T-Capture"
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Size: =20
+            Wrap: =false
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+      - btnS2Back:
+          Control: ModernButton
+          Properties:
+            X: =Parent.Width - 148
+            Y: =8
+            Width: =132
+            Height: =44
+            Text: =If(IsBlank(varDraftImage), "Back to Home", "Back to Preview")
+            AccessibleLabel: =If(IsBlank(varDraftImage), "Return to Home", "Return to Photo Preview")
+            Appearance: =ButtonAppearance.Secondary
+            Color: =RGBA(24, 24, 24, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Size: =14
+            OnSelect: =If(IsBlank(varDraftImage), Navigate(Screen1, ScreenTransition.Fade), Navigate(PhotoPreview, ScreenTransition.Fade))
+      - camS2Camera:
+          Control: Camera
+          Properties:
+            X: =0
+            Y: =If(Parent.Width < 640, 48, 56)
+            Width: =Parent.Width
+            Height: =Parent.Height - If(Parent.Width < 640, 96, 112)
+            AccessibleLabel: ="Live device camera"
+            BorderColor: =RGBA(64, 64, 64, 1)
+            BorderStyle: =BorderStyle.Solid
+            BorderThickness: =1
+            StreamRate: =30
+            OnSelect: |-
+              =Set(varDraftImage, camS2Camera.Photo);
+              Set(varDraftCapturedAt, Now());
+              If(IsBlank(varDraftImage), Set(varSaveError, "The photograph could not be captured. Try again."), Navigate(PhotoPreview, ScreenTransition.Fade))
+      - btnS2TakePhoto:
+          Control: ModernButton
+          Properties:
+            X: =(Parent.Width - 180) / 2
+            Y: =Parent.Height - 52
+            Width: =180
+            Height: =44
+            Text: =If(IsBlank(varDraftImage), "Take Photo", "Retake Photo")
+            AccessibleLabel: =If(IsBlank(varDraftImage), "Take photograph", "Retake photograph")
+            Appearance: =ButtonAppearance.Primary
+            BasePaletteColor: =RGBA(0, 120, 212, 1)
+            Color: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Size: =16
+            OnSelect: |-
+              =Set(varSaveError, "");
+              Set(varDraftImage, camS2Camera.Photo);
+              Set(varDraftCapturedAt, Now());
+              If(IsBlank(varDraftImage), Set(varSaveError, "The photograph could not be captured. Try again."), Navigate(PhotoPreview, ScreenTransition.Fade))
