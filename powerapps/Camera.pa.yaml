@@ -2,6 +2,9 @@ Screens:
   Camera:
     Properties:
       Fill: =RGBA(24, 24, 24, 1)
+      OnVisible: |-
+        =Set(varCaptureReady, false);
+        Set(varSaveError, "")
     Children:
       - txtS2Brand:
           Control: ModernText
@@ -44,56 +47,58 @@ Screens:
             Camera: =If(CountRows(camS2Camera.AvailableDevices) > 0, First(camS2Camera.AvailableDevices).Id, 0)
             Height: =Parent.Height - If(Parent.Width < 640, 96, 112)
             OnSelect: |-
-              =If(
-                  CountRows(camS2Camera.AvailableDevices) = 0,
-                  Set(varSaveError, "No camera device is available to this browser. Check browser camera permissions and reload the app."),
-                  If(
-                      IsBlank(camS2Camera.Photo),
-                      Set(varSaveError, "A camera is detected, but no photo was returned. Allow camera access, wait for the live preview, and try again."),
-                      Set(varDraftImage, camS2Camera.Photo);
-                      Set(varDraftCapturedAt, Now());
-                      Set(varSaveError, "");
-                      Navigate(PhotoPreview, ScreenTransition.Fade)
-                  )
-              )
+              =Set(varCaptureReady, true);
+              Set(varSaveError, "")
             StreamRate: =30
             Width: =Parent.Width
             Y: =If(Parent.Width < 640, 48, 56)
       - btnS2TakePhoto:
           Control: ModernButton
           Properties:
-            AccessibleLabel: =If(IsBlank(varDraftImage), "Take photograph", "Retake photograph")
+            AccessibleLabel: =If(varCaptureReady, "Use captured photograph", "Tap live camera preview to take a photograph")
             BasePaletteColor: =RGBA(0, 120, 212, 1)
             Color: =RGBA(255, 255, 255, 1)
             Font: =Font.'Segoe UI'
             FontWeight: =FontWeight.Semibold
             Height: =44
             OnSelect: |-
-              =Set(varSaveError, "");
-              Select(camS2Camera)
+              =If(
+                  !varCaptureReady,
+                  Set(varSaveError, "Tap the live camera preview to take a photo first."),
+                  If(
+                      IsBlank(camS2Camera.Photo),
+                      Set(varSaveError, "The camera was selected, but no image is available yet. Tap the preview again and wait for it to respond."),
+                      Set(varDraftImage, camS2Camera.Photo);
+                      Set(varDraftCapturedAt, Now());
+                      Set(varCaptureReady, false);
+                      Set(varSaveError, "");
+                      Navigate(PhotoPreview, ScreenTransition.Fade)
+                  )
+              )
             Size: =16
-            Text: =If(IsBlank(varDraftImage), "Take Photo", "Retake Photo")
+            Text: =If(varCaptureReady, "Use Captured Photo", "Tap Preview to Capture")
             Width: =180
             X: =(Parent.Width - 180) / 2
             Y: =Parent.Height - 52
+            DisplayMode: =If(varCaptureReady, DisplayMode.Edit, DisplayMode.Disabled)
       - txtS2DeviceStatus:
           Control: ModernText
           Properties:
-            X: =16
-            Y: =56
-            Width: =Parent.Width - 32
-            Height: =24
-            Text: =If(CountRows(camS2Camera.AvailableDevices) = 0, "No camera device detected", CountRows(camS2Camera.AvailableDevices) & " camera device(s) detected")
             AccessibleLabel: =If(CountRows(camS2Camera.AvailableDevices) = 0, "No camera device detected", CountRows(camS2Camera.AvailableDevices) & " camera devices detected")
+            Align: =Align.Center
             Color: =RGBA(220, 220, 220, 1)
             Font: =Font.'Segoe UI'
-            Size: =14
-            Align: =Align.Center
-            Wrap: =false
-            PaddingTop: =0
+            Height: =24
             PaddingBottom: =0
             PaddingLeft: =0
             PaddingRight: =0
+            PaddingTop: =0
+            Size: =14
+            Text: =If(CountRows(camS2Camera.AvailableDevices) = 0, "No camera device detected", If(varCaptureReady, "Photo captured. Select Use Captured Photo.", "Tap the live preview to take a photo."))
+            Width: =Parent.Width - 32
+            Wrap: =false
+            X: =16
+            Y: =56
       - txtS2CaptureError:
           Control: ModernText
           Properties:

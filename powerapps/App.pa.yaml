@@ -1,7 +1,5 @@
 App:
   Properties:
-    Theme: =PowerAppsTheme
-    StartScreen: =Screen1
     OnStart: |-
       =ClearCollect(
           colCaptures,
@@ -30,4 +28,7 @@ App:
       Set(varSaveError, "");
       Set(varSaveComplete, false);
       Set(varGalleryDetail, false);
-      Set(varDownloadStatus, "")
+      Set(varDownloadStatus, "");
+      Set(varCaptureReady, false)
+    StartScreen: =Screen1
+    Theme: =PowerAppsTheme
